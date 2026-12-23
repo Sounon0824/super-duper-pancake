@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星ねこのToDoアプリ</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 15px;
+  font-family: "Arial", sans-serif;
+  color: white;
+  background:
+    radial-gradient(circle at 15% 20%, #ffffff55 1px, transparent 2px),
+    radial-gradient(circle at 80% 35%, #ffffff66 1px, transparent 2px),
+    radial-gradient(circle at 40% 80%, #ffffff55 1px, transparent 2px),
+    linear-gradient(135deg, #17113f, #30266d, #151c49);
+  background-size: 90px 90px, 130px 130px, 110px 110px, cover;
+}
+
+.container {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 30px;
+  background: #ffffff18;
+  border: 1px solid #ffffff44;
+  box-shadow: 0 0 30px #8b7cff44;
+  backdrop-filter: blur(12px);
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+h1 {
+  color: #ffe5ff;
+  text-shadow: 0 0 12px #e5aaff;
+}
+
+.cat-area {
+  text-align: center;
+  margin: 15px 0 25px;
+}
+
+.cat {
+  display: inline-block;
+  font-size: 65px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.speech {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: #ffffffdd;
+  color: #493c83;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: none;
+  border-radius: 20px;
+  outline: none;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 18px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #d7a5ff, #8e91ff);
+  color: #30215e;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#taskList {
+  list-style: none;
+  padding: 0;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 13px;
+  border-radius: 20px;
+  background: #ffffff22;
+  border: 1px solid #ffffff33;
+}
+
+.task input[type="checkbox"] {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 2px solid #e6b9ff;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.task input[type="checkbox"]:checked {
+  background: #ffc4e8;
+  border-color: #ffc4e8;
+}
+
+.task input[type="checkbox"]:checked::after {
+  content: "🐾";
+  position: absolute;
+  font-size: 17px;
+  left: 1px;
+  top: -1px;
+}
+
+.task-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.task.completed .task-text {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.due-date {
+  width: 125px;
+  padding: 8px;
+  border: none;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.delete-button {
+  padding: 8px 11px;
+  background: #ff9cbd;
+  color: #602044;
+}
+
+#taskCount {
+  text-align: center;
+  color: #f4dcff;
+  margin: 15px 0;
+}
+
+/* ゲーム */
+.game-area {
+  margin-top: 35px;
+  padding: 20px 10px;
+  border-radius: 25px;
+  text-align: center;
+  background: #17143e99;
+  border: 1px solid #bca5ff66;
+}
+
+.game-message {
+  color: #ffe0ff;
+  min-height: 24px;
+}
+
+.game-info {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 12px;
+  color: #f4d8ff;
+}
+
+canvas {
+  display: block;
+  margin: 15px auto;
+  max-width: 100%;
+  height: auto;
+  border: 3px solid #bca5ff;
+  border-radius: 10px;
+  background: #100d2d;
+  box-shadow: 0 0 20px #a58aff55;
+}
+
+.game-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.controls button {
+  min-width: 55px;
+}
+
+.controls .wide {
+  min-width: 110px;
+}
+
+.pause-button {
+  background: linear-gradient(135deg, #8de8ff, #a5a2ff);
+}
+
+.sleeping-cat {
+  position: fixed;
+  right: 15px;
+  bottom: 10px;
+  font-size: 55px;
+  animation: tail 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes tail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 15px;
+  }
+
+  .task {
+    flex-wrap: wrap;
+  }
+
+  .due-date {
+    width: 110px;
+  }
+
+  .sleeping-cat {
+    font-size: 38px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🌙 星ねこのToDoリスト 🌙</h1>
+
+  <div class="cat-area">
+    <div class="cat">🐈‍⬛</div>
+    <div class="speech">
+      今日も一緒にがんばろう！<br>
+      やることを終わらせて、星空のゲームを楽しもう！
+    </div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="taskInput"
+      placeholder="やることを入力">
+    <button id="addButton">追加</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <p id="taskCount">残り 0 件（全部で 0 件）</p>
+
+  <section class="game-area">
+
+    <h2>🎮 ミニテトリス 🎮</h2>
+
+    <p id="gameMessage" class="game-message">
+      まずはToDoを全部完了させよう！
+    </p>
+
+    <div class="game-info">
+      <span>スコア：<span id="score">0</span></span>
+      <span>最高記録：<span id="bestScore">0</span></span>
+    </div>
+
+    <canvas id="gameCanvas" width="240" height="480">
+      お使いのブラウザはCanvasに対応していません。
+    </canvas>
+
+    <div class="game-buttons">
+      <button id="startButton" disabled>ゲーム開始</button>
+      <button id="pauseButton" class="pause-button" disabled>
+        一時停止
+      </button>
+    </div>
+
+    <div class="controls">
+      <button id="leftButton">←</button>
+      <button id="rotateButton">↻ 回転</button>
+      <button id="rightButton">→</button>
+      <button id="downButton" class="wide">↓ 下に移動</button>
+      <button id="dropButton" class="wide">一気に落とす</button>
+    </div>
+
+    <p style="font-size:12px;color:#d9caff;">
+      操作：← → 移動 ／ ↑ 回転 ／ ↓ 下へ ／ Space 一気に落とす<br>
+      Pキー：一時停止・再開
+    </p>
+
+  </section>
+
+</div>
+
+<div class="sleeping-cat">😴</div>
+
+<script>
+/* =========================
+   ToDoアプリ
+========================= */
+
+const taskInput = document.getElementById("taskInput");
+const addButton = document.getElementById("addButton");
+const taskList = document.getElementById("taskList");
+const taskCount = document.getElementById("taskCount");
+
+let tasks = [];
+
+try {
+  tasks = JSON.parse(localStorage.getItem("starCatTasks")) || [];
+  if (!Array.isArray(tasks)) tasks = [];
+} catch {
+  tasks = [];
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem("starCatTasks", JSON.stringify(tasks));
+  } catch {
+    // 保存できない場合もアプリは動作します
+  }
+}
+
+function renderTasks() {
+  taskList.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    li.className = "task";
+
+    if (task.completed) {
+      li.classList.add("completed");
+    }
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.completed;
+
+    checkbox.addEventListener("change", () => {
+      tasks[index].completed = checkbox.checked;
+      saveTasks();
+      renderTasks();
+    });
+
+    const text = document.createElement("span");
+    text.className = "task-text";
+    text.textContent = task.text;
+
+    const date = document.createElement("input");
+    date.type = "date";
+    date.className = "due-date";
+    date.value = task.dueDate || "";
+    date.title = "期限";
+
+    date.addEventListener("change", () => {
+      tasks[index].dueDate = date.value;
+      saveTasks();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "削除";
+
+    deleteButton.addEventListener("click", () => {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    });
+
+    li.append(checkbox, text, date, deleteButton);
+    taskList.appendChild(li);
+  });
+
+  const remaining = tasks.filter(task => !task.completed).length;
+
+  taskCount.textContent =
+    `残り ${remaining} 件（全部で ${tasks.length} 件）`;
+
+  updateGameUnlock();
+}
+
+function addTask() {
+  const text = taskInput.value.trim();
+
+  if (text === "") return;
+
+  tasks.push({
+    text: text,
+    completed: false,
+    dueDate: ""
+  });
+
+  saveTasks();
+  renderTasks();
+
+  taskInput.value = "";
+  taskInput.focus();
+}
+
+addButton.addEventListener("click", addTask);
+
+taskInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    addTask();
+  }
+});
+
+renderTasks();
+
+
+/* =========================
+   テトリスゲーム
+========================= */
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const scoreElement = document.getElementById("score");
+const bestScoreElement = document.getElementById("bestScore");
+const gameMessage = document.getElementById("gameMessage");
+const startButton = document.getElementById("startButton");
+const pauseButton = document.getElementById("pauseButton");
+
+const COLS = 10;
+const ROWS = 20;
+const SIZE = 24;
+
+const COLORS = [
+  null,
+  "#61e5ff",
+  "#b58aff",
+  "#ff9cce",
+  "#ffe28a",
+  "#82f5c3",
+  "#ff9a9a",
+  "#a5a7ff"
+];
+
+const SHAPES = [
+  [[1,1,1,1]],
+  [[1,0,0],[1,1,1]],
+  [[0,0,1],[1,1,1]],
+  [[1,1],[1,1]],
+  [[0,1,1],[1,1,0]],
+  [[0,1,0],[1,1,1]],
+  [[1,1,0],[0,1,1]]
+];
+
+let board = [];
+let currentPiece = null;
+let score = 0;
+let bestScore = 0;
+
+let gameRunning = false;
+let gamePaused = false;
+let gameOver = false;
+let gameUnlocked = false;
+
+let dropTimer = null;
+
+try {
+  bestScore = Number(localStorage.getItem("starCatBestScore")) || 0;
+} catch {
+  bestScore = 0;
+}
+
+bestScoreElement.textContent = bestScore;
+
+function createBoard() {
+  return Array.from(
+    { length: ROWS },
+    () => Array(COLS).fill(0)
+  );
+}
+
+function createPiece() {
+  const index = Math.floor(Math.random() * SHAPES.length);
+
+  return {
+    shape: SHAPES[index].map(row => [...row]),
+    color: index + 1,
+    x: 3,
+    y: 0
+  };
+}
+
+function isCollision(piece, offsetX = 0, offsetY = 0) {
+  for (let y = 0; y < piece.shape.length; y++) {
+    for (let x = 0; x < piece.shape[y].length; x++) {
+      if (!piece.shape[y][x]) continue;
+
+      const newX = piece.x + x + offsetX;
+      const newY = piece.y + y + offsetY;
+
+      if (
+        newX < 0 ||
+        newX >= COLS ||
+        newY >= ROWS
+      ) {
+        return true;
+      }
+
+      if (
+        newY >= 0 &&
+        board[newY][newX] !== 0
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function mergePiece() {
+  currentPiece.shape.forEach((row, y) => {
+    row.forEach((value, x) => {
+      if (value) {
+        const boardY = currentPiece.y + y;
+        const boardX = currentPiece.x + x;
+
+        if (boardY >= 0) {
+          board[boardY][boardX] = currentPiece.color;
+        }
+      }
+    });
+  });
+}
+
+function clearLines() {
+  let lines = 0;
+
+  for (let y = ROWS - 1; y >= 0; y--) {
+    if (board[y].every(cell => cell !== 0)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(0));
+      lines++;
+      y++;
+    }
+  }
+
+  if (lines > 0) {
+    score += lines * 100;
+    scoreElement.textContent = score;
+  }
+}
+
+function nextPiece() {
+  currentPiece = createPiece();
+
+  if (isCollision(currentPiece)) {
+    endGame();
+  }
+}
+
+function moveDown() {
+  if (!gameRunning || gamePaused || !currentPiece) return;
+
+  if (!isCollision(currentPiece, 0, 1)) {
+    currentPiece.y++;
+  } else {
+    mergePiece();
+    clearLines();
+    nextPiece();
+  }
+
+  drawBoard();
+}
+
+function moveSide(direction) {
+  if (!gameRunning || gamePaused || !currentPiece) return;
+
+  if (!isCollision(currentPiece, direction, 0)) {
+    currentPiece.x += direction;
+  }
+
+  drawBoard();
+}
+
+function rotatePiece() {
+  if (!gameRunning || gamePaused || !currentPiece) return;
+
+  const rotated = currentPiece.shape[0].map(
+    (_, index) =>
+      currentPiece.shape.map(row => row[index]).reverse()
+  );
+
+  const original = currentPiece.shape;
+  currentPiece.shape = rotated;
+
+  if (isCollision(currentPiece)) {
+    currentPiece.shape = original;
+  }
+
+  drawBoard();
+}
+
+function hardDrop() {
+  if (!gameRunning || gamePaused || !currentPiece) return;
+
+  while (!isCollision(currentPiece, 0, 1)) {
+    currentPiece.y++;
+  }
+
+  mergePiece();
+  clearLines();
+  nextPiece();
+  drawBoard();
+}
+
+function drawCell(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x * SIZE, y * SIZE, SIZE - 1, SIZE - 1);
+
+  ctx.strokeStyle = "#ffffff55";
+  ctx.strokeRect(x * SIZE, y * SIZE, SIZE - 1, SIZE - 1);
+}
+
+function drawBoard() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#100d2d";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x]) {
+        drawCell(x, y, COLORS[board[y][x]]);
+      }
+    }
+  }
+
+  if (currentPiece) {
+    currentPiece.shape.forEach((row, y) => {
+      row.forEach((value, x) => {
+        if (value) {
+          drawCell(
+            currentPiece.x + x,
+            currentPiece.y + y,
+            COLORS[currentPiece.color]
+          );
+        }
+      });
+    });
+  }
+
+  // 一時停止画面
+  if (gamePaused) {
+    ctx.fillStyle = "#090722bb";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 30px Arial";
+    ctx.fillText("PAUSE", canvas.width / 2, 220);
+
+    ctx.font = "14px Arial";
+    ctx.fillText(
+      "再開ボタンまたはPキー",
+      canvas.width / 2,
+      250
+    );
+  }
+
+  // ゲームオーバー画面
+  if (gameOver) {
+    ctx.fillStyle = "#090722bb";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 24px Arial";
+    ctx.fillText("GAME OVER", canvas.width / 2, 230);
+  }
+}
+
+function startGame() {
+  if (!gameUnlocked) return;
+
+  clearInterval(dropTimer);
+
+  board = createBoard();
+  score = 0;
+  scoreElement.textContent = score;
+
+  gameRunning = true;
+  gamePaused = false;
+  gameOver = false;
+
+  startButton.disabled = true;
+  pauseButton.disabled = false;
+  pauseButton.textContent = "一時停止";
+
+  gameMessage.textContent = "星空のゲームスタート！";
+
+  nextPiece();
+
+  drawBoard();
+
+  if (gameRunning) {
+    dropTimer = setInterval(moveDown, 700);
+  }
+}
+
+function togglePause() {
+  if (!gameRunning || gameOver) return;
+
+  gamePaused = !gamePaused;
+
+  if (gamePaused) {
+    clearInterval(dropTimer);
+    gameMessage.textContent = "⏸ 一時停止中！";
+    pauseButton.textContent = "再開";
+  } else {
+    gameMessage.textContent = "ゲーム再開！がんばろう！";
+    pauseButton.textContent = "一時停止";
+    dropTimer = setInterval(moveDown, 700);
+  }
+
+  drawBoard();
+}
+
+function endGame() {
+  gameRunning = false;
+  gamePaused = false;
+  gameOver = true;
+
+  clearInterval(dropTimer);
+
+  pauseButton.disabled = true;
+  pauseButton.textContent = "一時停止";
+
+  if (score > bestScore) {
+    bestScore = score;
+    bestScoreElement.textContent = bestScore;
+
+    try {
+      localStorage.setItem("starCatBestScore", bestScore);
+    } catch {
+      // 保存できなくてもゲームは続けられます
+    }
+  }
+
+  gameMessage.textContent = "ゲームオーバー！もう一度挑戦しよう！";
+  startButton.textContent = "もう一度プレイ";
+  startButton.disabled = !gameUnlocked;
+
+  drawBoard();
+}
+
+function updateGameUnlock() {
+  const allCompleted =
+    tasks.length > 0 &&
+    tasks.every(task => task.completed);
+
+  gameUnlocked = allCompleted;
+
+  if (gameUnlocked) {
+    if (!gameRunning) {
+      gameMessage.textContent =
+        "🎉 全部完了！ゲームに挑戦できるよ！";
+
+      startButton.disabled = false;
+
+      if (gameOver) {
+        startButton.textContent = "もう一度プレイ";
+      } else {
+        startButton.textContent = "ゲーム開始";
+      }
+    }
+  } else {
+    if (gameRunning) {
+      gameRunning = false;
+      gamePaused = false;
+      clearInterval(dropTimer);
+    }
+
+    gameMessage.textContent =
+      "まずはToDoを全部完了させよう！";
+
+    startButton.disabled = true;
+    startButton.textContent = "ゲーム開始";
+
+    pauseButton.disabled = true;
+    pauseButton.textContent = "一時停止";
+  }
+}
+
+
+/* =========================
+   キーボード操作
+========================= */
+
+document.addEventListener("keydown", event => {
+  const target = event.target;
+
+  if (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement
+  ) {
+    return;
+  }
+
+  if (event.key.toLowerCase() === "p") {
+    if (gameRunning && !gameOver) {
+      togglePause();
+    }
+    return;
+  }
+
+  if (!gameRunning || gamePaused) return;
+
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    moveSide(-1);
+  }
+
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    moveSide(1);
+  }
+
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    moveDown();
+  }
+
+  if (event.key === "ArrowUp") {
+    event.preventDefault();
+    rotatePiece();
+  }
+
+  if (event.code === "Space") {
+    event.preventDefault();
+    hardDrop();
+  }
+});
+
+
+/* =========================
+   ボタン操作
+========================= */
+
+startButton.addEventListener("click", startGame);
+
+pauseButton.addEventListener("click", togglePause);
+
+document.getElementById("leftButton")
+  .addEventListener("click", () => moveSide(-1));
+
+document.getElementById("rightButton")
+  .addEventListener("click", () => moveSide(1));
+
+document.getElementById("rotateButton")
+  .addEventListener("click", rotatePiece);
+
+document.getElementById("downButton")
+  .addEventListener("click", moveDown);
+
+document.getElementById("dropButton")
+  .addEventListener("click", hardDrop);
+
+// 最初のゲーム画面を表示
+board = createBoard();
+drawBoard();
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
